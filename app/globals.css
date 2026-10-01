@@ -1,0 +1,33 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --paper: #f7f8f9;
+  --ink: #1d2d40;
+  --navy: #17365d;
+  --red: #a33a32;
+  --muted: #637081;
+  --line: #c7cdd4;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--paper); color: var(--ink); font-family: Georgia, "Times New Roman", serif; }
+button, input, textarea { font: inherit; }
+button { cursor: pointer; }
+::selection { background: var(--navy); color: #fff; }
+
+/* Quiet document texture for the static research banner. */
+input::placeholder, textarea::placeholder { color: #8a949f; }
+a, button, input, textarea { transition: color .15s ease, background-color .15s ease, border-color .15s ease; }
+a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px solid var(--red); outline-offset: 4px; }
+
+@media (max-width: 767px) {
+  html { scroll-padding-top: 1rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { transition-duration: .01ms !important; }
+}
