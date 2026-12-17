@@ -173,7 +173,7 @@ export const profile: Profile = {
       details: "A local knowledge project built with Python, FastAPI, SQLite, and Ollama with Qwen. The retrieval pipeline combines hybrid search, reciprocal rank fusion, and reranking to support answers with citations, alongside prompt-injection defenses for retrieved content.",
       tech: ["Python", "FastAPI", "SQLite", "Ollama", "Qwen", "RAG"],
       highlights: ["Hybrid retrieval with reciprocal rank fusion", "Reranking for retrieved context", "Citation-backed answers with local models", "Prompt-injection defenses"],
-      github: "https://github.com/venkatkollu/LocalKnowledge", screenshot: "/screenshots/placeholder-project.png", accent: "teal",
+      github: "https://github.com/venkatkollu/LocalKnowledge", screenshot: "/screenshots/local-knowledgeos.png", accent: "teal",
     },
     {
       id: "text-transcription", title: "Text Transcription", number: "04", category: "AI · DEVELOPER TOOLS",
