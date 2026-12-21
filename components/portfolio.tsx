@@ -55,7 +55,7 @@ export default function Portfolio() {
             <img
               src="/profile.jpg"
               alt={`Portrait of ${profile.name}`}
-              className="mt-[1.6vh] aspect-[4/3] w-[min(58%,210px)] self-center object-cover object-[50%_18%] grayscale"
+              className="mt-[1.6vh] aspect-square w-[min(62%,224px)] self-center object-cover object-[50%_15%] grayscale"
             />
 
             <div className="mt-[1.4vh] space-y-0.5 text-center text-[clamp(10.5px,1.45vh,13px)] leading-relaxed text-neutral-500">
@@ -161,16 +161,10 @@ export default function Portfolio() {
                         >
                           {p.title}
                           <ArrowUpRight className="h-3 w-3 shrink-0 translate-y-px text-neutral-400" aria-hidden />
-                        </a>{" "}
-                        <span className="text-[clamp(9.5px,1.3vh,11px)] font-medium tracking-[0.06em] text-neutral-400 uppercase">
-                          {p.category}
-                        </span>
+                        </a>
                       </h3>
                       <p className="text-[clamp(10.5px,1.5vh,13px)] leading-snug text-neutral-500">
                         {p.description}
-                      </p>
-                      <p className="mt-0.5 text-[clamp(9px,1.25vh,11px)] tracking-[0.04em] text-neutral-400 uppercase">
-                        {p.tech.join(" · ")}
                       </p>
                     </div>
                   </div>
@@ -183,13 +177,7 @@ export default function Portfolio() {
                 <SectionHeading>Honors &amp; Achievements</SectionHeading>
                 <ul className="mt-[1vh] space-y-[0.9vh]">
                   {profile.achievements.map((a) => (
-                    <li
-                      key={a}
-                      className="grid grid-cols-[80px_1fr] gap-3 text-[clamp(10.5px,1.5vh,13px)] leading-snug text-neutral-600 sm:grid-cols-[110px_1fr]"
-                    >
-                      <span aria-hidden className="text-neutral-300">—</span>
-                      <span>{a}</span>
-                    </li>
+                    <li key={a} className="text-[clamp(10.5px,1.5vh,13px)] leading-snug text-neutral-600">{a}</li>
                   ))}
                 </ul>
               </div>
@@ -206,7 +194,6 @@ export default function Portfolio() {
               >
                 <Mail className="h-3.5 w-3.5" aria-hidden /> {profile.email}
               </a>
-              <span className="hidden sm:inline">Interests: {(profile.interests ?? []).join(" · ")}</span>
             </footer>
           </section>
         </div>
