@@ -1,278 +1,216 @@
-"use client";
+import { ArrowUpRight, Github, Instagram, Linkedin, Mail } from "lucide-react";
+import { profile } from "@/content/profile";
 
-import { useState, type FormEvent, type ReactNode } from "react";
-import { ArrowUpRight, Check, Copy, Github, Linkedin, Mail, Menu, X } from "lucide-react";
-import { profile, type Project } from "@/content/profile";
+/* CV-style one-page portfolio.
+   Desktop: horizontal two-column sheet that fits the viewport (no scroll).
+   Mobile: single stacked column in the same order as the reference CV. */
 
-const navItems = ["About", "Projects", "Skills", "Experience", "Contact"];
-const anchor = (label: string) => label.toLowerCase();
+const SELECTED_PROJECT_IDS = [
+  "local-knowledgeos",
+  "budget-aware-peft",
+  "text-transcription",
+  "allo-inventory",
+  "url-shortener",
+  "healthsync-simulator",
+] as const;
 
-const ASPECTS = ["aspect-[4/3]", "aspect-[3/4]", "aspect-square", "aspect-[16/10]"];
+/* Repository activity years (GitHub updatedAt), shown in the date gutter. */
+const PROJECT_YEARS: Record<string, string> = {
+  "local-knowledgeos": "2026",
+  "budget-aware-peft": "2026",
+  "text-transcription": "2026",
+  "allo-inventory": "2026",
+  "url-shortener": "2026",
+  "healthsync-simulator": "2025",
+};
 
-function SectionHeading({ eyebrow, children, id }: { eyebrow: string; children: ReactNode; id?: string }) {
+function SectionHeading({ children }: { children: string }) {
   return (
-    <div className="mb-10 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between" id={id}>
-      <div>
-        <p className="font-sans text-[11px] font-semibold uppercase tracking-[.22em] text-accent">{eyebrow}</p>
-        <h2 className="mt-2 font-display text-3xl tracking-[-.02em] text-ink sm:text-4xl">{children}</h2>
-      </div>
-    </div>
-  );
-}
-
-function ProjectCard({ project, index }: { project: Project; index: number }) {
-  const isPlaceholder = project.screenshot.includes("placeholder-project");
-  const aspect = isPlaceholder ? ASPECTS[index % ASPECTS.length] : "aspect-video";
-  return (
-    <article className="group break-inside-avoid overflow-hidden rounded-2xl border border-line bg-white shadow-soft transition hover:-translate-y-1 hover:shadow-card">
-      <a href={project.github} target="_blank" rel="noopener noreferrer" aria-label={`View ${project.title} on GitHub`} className="block">
-        <div className={`relative ${aspect} overflow-hidden bg-accent-soft`}>
-          {!isPlaceholder ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={project.screenshot} alt={`${project.title} screenshot`} className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.04]" />
-          ) : (
-            <div className="flex h-full w-full flex-col items-center justify-center gap-2 bg-gradient-to-br from-accent-soft to-white p-6 text-center">
-              <span className="font-display text-5xl text-accent/30">{project.number}</span>
-              <span className="font-sans text-xs uppercase tracking-[.18em] text-muted">Preview coming soon</span>
-            </div>
-          )}
-          <div className="absolute inset-0 flex flex-col justify-end bg-gradient-to-t from-ink/85 via-ink/20 to-transparent p-5 opacity-0 transition duration-300 group-hover:opacity-100">
-            <p className="line-clamp-3 text-sm leading-6 text-white/90">{project.description}</p>
-            <span className="mt-3 inline-flex items-center gap-1 text-xs font-semibold uppercase tracking-[.14em] text-accent-soft">Open on GitHub <ArrowUpRight size={13} /></span>
-          </div>
-        </div>
-        <div className="p-5">
-          <div className="flex items-baseline justify-between gap-3">
-            <h3 className="font-display text-xl tracking-[-.015em] text-ink">{project.title}</h3>
-            <span className="shrink-0 font-sans text-[10px] font-semibold uppercase tracking-[.14em] text-muted">{project.number}</span>
-          </div>
-          <p className="mt-1 font-sans text-[10px] font-semibold uppercase tracking-[.16em] text-accent">{project.category.replace(" · ", " / ")}</p>
-          <p className="mt-3 line-clamp-2 text-sm leading-6 text-muted">{project.details}</p>
-          <div className="mt-4 flex flex-wrap gap-1.5">
-            {project.tech.slice(0, 4).map((t) => (
-              <span key={t} className="rounded-full border border-line bg-paper px-2.5 py-0.5 font-sans text-[11px] text-ink/80">{t}</span>
-            ))}
-            {project.tech.length > 4 && <span className="rounded-full border border-line bg-paper px-2.5 py-0.5 font-sans text-[11px] text-muted">+{project.tech.length - 4}</span>}
-          </div>
-        </div>
-      </a>
-    </article>
+    <h2 className="text-[clamp(11px,1.7vh,15px)] font-bold tracking-[0.08em] text-neutral-900 uppercase">
+      {children}
+    </h2>
   );
 }
 
 export default function Portfolio() {
-  const [menu, setMenu] = useState(false);
-  const [copied, setCopied] = useState(false);
-  const [status, setStatus] = useState("");
-  const extra = profile as typeof profile & { achievements?: string[]; languages?: string[]; resume?: string };
-  const projects = profile.projects.filter((project) => !project.draft);
-
-  async function copyEmail() {
-    try { await navigator.clipboard.writeText(profile.email); setCopied(true); setTimeout(() => setCopied(false), 1800); }
-    catch { setStatus("Select the address to copy it."); }
-  }
-
-  function contact(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const data = new FormData(event.currentTarget);
-    const name = String(data.get("name") || "").trim();
-    const email = String(data.get("email") || "").trim();
-    const message = String(data.get("message") || "").trim();
-    if (!name || !email || !message) return;
-    window.location.href = `mailto:${profile.email}?subject=${encodeURIComponent(`Portfolio enquiry from ${name}`)}&body=${encodeURIComponent(`${message}\n\n${name}\n${email}`)}`;
-    setStatus("Email draft requested — review it in your email app.");
-  }
+  const projects = SELECTED_PROJECT_IDS.map((id) =>
+    profile.projects.find((p) => p.id === id),
+  ).filter((p): p is NonNullable<typeof p> => Boolean(p));
+  const education = profile.educationHistory ?? [profile.education];
 
   return (
-    <div className="min-h-screen bg-paper text-ink">
-      <a href="#main" className="fixed left-4 top-3 z-50 -translate-y-20 rounded bg-ink px-3 py-2 text-xs text-white focus:translate-y-0">Skip to content</a>
+    <div className="min-h-dvh bg-[#e8e6e1] lg:h-dvh lg:overflow-hidden">
+      <main className="mx-auto flex min-h-dvh w-full max-w-[1680px] flex-col bg-white px-5 py-6 shadow-[0_0_40px_rgba(0,0,0,0.08)] sm:px-10 lg:h-full lg:min-h-0 lg:px-[4vw] lg:py-[2.4vh]">
+        <div className="grid flex-1 gap-10 lg:min-h-0 lg:grid-cols-[29%_1fr] lg:gap-[3.5vw]">
+          {/* ------------ Left column: identity, contact, skills ------------ */}
+          <aside className="flex min-w-0 flex-col lg:overflow-hidden">
+            <p className="text-[clamp(10px,1.4vh,13px)] font-bold tracking-[0.14em] text-neutral-900 uppercase">
+              Curriculum Vitae
+            </p>
+            <h1 className="mt-[0.6vh] pl-[10%] text-[clamp(20px,3.4vh,34px)] leading-tight font-medium text-[#8f8438]">
+              {profile.name}
+            </h1>
 
-      {/* Header */}
-      <header className="sticky top-0 z-40 border-b border-line/70 bg-paper/80 backdrop-blur">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4 lg:px-10">
-          <a href="#about" aria-label={`${profile.name} home`} className="font-display text-xl tracking-[-.02em] text-ink">{profile.name}</a>
-          <nav className={`${menu ? "absolute left-0 right-0 top-[57px] z-40 flex flex-col gap-4 border-b border-line bg-paper px-6 py-4 shadow-sm" : "hidden"} font-sans text-sm text-muted md:static md:flex md:flex-row md:items-center md:gap-7 md:border-0 md:p-0 md:shadow-none`} aria-label="Primary navigation">
-            {navItems.map((item) => <a key={item} href={`#${anchor(item)}`} onClick={() => setMenu(false)} className="transition hover:text-accent">{item}</a>)}
-          </nav>
-          <div className="flex items-center gap-3">
-            <a href={profile.github} target="_blank" rel="noopener noreferrer" aria-label="GitHub" className="text-muted transition hover:text-ink"><Github size={18} /></a>
-            <a href={profile.linkedin} target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" className="text-muted transition hover:text-ink"><Linkedin size={18} /></a>
-            <button type="button" onClick={() => setMenu(!menu)} aria-label="Toggle navigation" aria-expanded={menu} className="p-1 text-ink md:hidden">{menu ? <X size={20} /> : <Menu size={20} />}</button>
-          </div>
-        </div>
-      </header>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/profile.jpg"
+              alt={`Portrait of ${profile.name}`}
+              className="mt-[1.6vh] aspect-[4/3] w-[min(58%,210px)] self-center object-cover object-[50%_18%] grayscale"
+            />
 
-      <main id="main" className="mx-auto max-w-6xl px-6 lg:px-10">
-        {/* Hero */}
-        <section id="about" className="py-20 sm:py-28">
-          <div className="grid gap-12 lg:grid-cols-[1.1fr_.9fr] lg:items-end">
-            <div>
-              <p className="font-sans text-xs font-semibold uppercase tracking-[.22em] text-accent">{profile.role}</p>
-              <h1 className="mt-5 font-display text-5xl leading-[1.02] tracking-[-.03em] text-ink sm:text-6xl lg:text-7xl">{profile.tagline}</h1>
-              <p className="mt-7 max-w-xl text-lg leading-8 text-muted">{profile.bio[0]} {profile.bio[1]}</p>
-              <div className="mt-9 flex flex-wrap items-center gap-4">
-                <a href="#projects" className="inline-flex items-center gap-2 rounded-full bg-ink px-6 py-3 text-sm font-medium text-white transition hover:bg-accent">View projects <ArrowUpRight size={15} /></a>
-                <a href="#contact" className="inline-flex items-center gap-2 rounded-full border border-line bg-white px-6 py-3 text-sm font-medium text-ink transition hover:border-accent hover:text-accent">Get in touch</a>
-              </div>
-              <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-muted">
-                <a href={`mailto:${profile.email}`} className="inline-flex items-center gap-1.5 transition hover:text-accent"><Mail size={15} /> {profile.email}</a>
-                <span>{profile.location}</span>
-                <span>{profile.availability}</span>
-              </div>
+            <div className="mt-[1.4vh] space-y-0.5 text-center text-[clamp(10.5px,1.45vh,13px)] leading-relaxed text-neutral-500">
+              <p>{profile.location}</p>
+              {profile.phone ? <p>{profile.phone}</p> : null}
+              <p>
+                <a href={`mailto:${profile.email}`} className="hover:text-neutral-800 hover:underline">
+                  {profile.email}
+                </a>
+              </p>
             </div>
-            <div className="rounded-3xl border border-line bg-white p-8 shadow-soft">
-              <p className="font-sans text-[11px] font-semibold uppercase tracking-[.22em] text-accent">At a glance</p>
-              <dl className="mt-5 grid gap-5">
-                <div className="border-t border-line pt-4"><dt className="text-xs uppercase tracking-[.13em] text-muted">Education</dt><dd className="mt-1 font-display text-lg text-ink">{profile.education.degree}</dd><dd className="text-sm text-muted">{profile.education.school} · {profile.education.grade}</dd></div>
-                <div className="border-t border-line pt-4"><dt className="text-xs uppercase tracking-[.13em] text-muted">Focus</dt><dd className="mt-1 text-sm leading-6 text-ink">{profile.focus.map((f) => f.title).join(" · ")}</dd></div>
-                <div className="border-t border-line pt-4"><dt className="text-xs uppercase tracking-[.13em] text-muted">Projects shipped</dt><dd className="mt-1 font-display text-lg text-ink">{projects.length} repositories</dd></div>
-              </dl>
-            </div>
-          </div>
-        </section>
 
-        {/* Projects (Pinterest masonry) */}
-        <section id="projects" className="border-t border-line py-20 sm:py-24">
-          <SectionHeading eyebrow={`01 / Selected work · ${projects.length} projects`}>Things I’ve built</SectionHeading>
-          <div className="columns-1 gap-5 sm:columns-2 lg:columns-3 [column-fill:_balance]">
-            {projects.map((project, index) => (
-              <div key={project.id} className="mb-5 break-inside-avoid">
-                <ProjectCard project={project} index={index} />
-              </div>
-            ))}
-          </div>
-        </section>
-
-        {/* Skills */}
-        <section id="skills" className="border-t border-line py-20 sm:py-24">
-          <SectionHeading eyebrow="02 / Technical skills">Tools for thoughtful software</SectionHeading>
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {profile.skills.map((group) => (
-              <div key={group.category} className="rounded-2xl border border-line bg-white p-6 shadow-soft">
-                <h3 className="font-display text-lg text-ink">{group.category}</h3>
-                <div className="mt-4 flex flex-wrap gap-1.5">
-                  {group.items.map((item) => (
-                    <span key={item} className="rounded-full bg-accent-soft px-2.5 py-0.5 font-sans text-[11px] text-accent">{item}</span>
-                  ))}
+            <div className="mt-[3vh]">
+              <SectionHeading>Connect</SectionHeading>
+              <div className="mt-[1vh] space-y-[1.4vh] text-[clamp(10.5px,1.5vh,13px)]">
+                <div>
+                  <a
+                    href={profile.github}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1.5 font-semibold text-neutral-800 hover:underline"
+                  >
+                    <Github className="h-3.5 w-3.5" aria-hidden /> GitHub
+                  </a>
+                  <p className="text-neutral-500">github.com/venkatkollu</p>
+                </div>
+                <div>
+                  <a
+                    href={profile.linkedin}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1.5 font-semibold text-neutral-800 hover:underline"
+                  >
+                    <Linkedin className="h-3.5 w-3.5" aria-hidden /> LinkedIn
+                  </a>
+                  <p className="text-neutral-500">linkedin.com/in/kolluvenkat</p>
+                </div>
+                <div>
+                  <a
+                    href={profile.instagram}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1.5 font-semibold text-neutral-800 hover:underline"
+                  >
+                    <Instagram className="h-3.5 w-3.5" aria-hidden /> Instagram
+                  </a>
+                  <p className="text-neutral-500">@ft.kollu</p>
                 </div>
               </div>
-            ))}
-          </div>
-          {(extra.interests?.length || extra.coursework?.length) && (
-            <div className="mt-8 grid gap-5 sm:grid-cols-2">
-              {extra.interests?.length ? (
-                <div className="rounded-2xl border border-line bg-white p-6 shadow-soft">
-                  <h3 className="font-display text-lg text-ink">Areas I’m exploring</h3>
-                  <p className="mt-3 text-sm leading-7 text-muted">{extra.interests.join(" · ")}</p>
-                </div>
-              ) : null}
-              {extra.coursework?.length ? (
-                <div className="rounded-2xl border border-line bg-white p-6 shadow-soft">
-                  <h3 className="font-display text-lg text-ink">Coursework</h3>
-                  <p className="mt-3 text-sm leading-7 text-muted">{extra.coursework.join(" · ")}</p>
-                </div>
-              ) : null}
             </div>
-          )}
-        </section>
 
-        {/* Experience & education */}
-        <section id="experience" className="border-t border-line py-20 sm:py-24">
-          <SectionHeading eyebrow="03 / Experience & education">Learning by building</SectionHeading>
-          <div className="grid gap-5 lg:grid-cols-2">
-            <div className="space-y-5">
-              {profile.experience.length === 0 ? (
-                <div className="rounded-2xl border border-dashed border-line bg-white p-6 text-sm text-muted">Experience entries will appear here once added.</div>
-              ) : profile.experience.map((item) => (
-                <div key={`${item.org}-${item.role}`} className="rounded-2xl border border-line bg-white p-6 shadow-soft">
-                  <div className="flex items-start justify-between gap-3">
-                    <div>
-                      <h3 className="font-display text-xl text-ink">{item.org}</h3>
-                      <p className="mt-1 text-sm font-medium text-accent">{item.role}</p>
-                    </div>
-                    <span className="text-xs text-muted">{item.period}</span>
+            <div className="mt-[3vh] lg:mt-auto lg:pt-[2vh]">
+              <SectionHeading>Professional Skills</SectionHeading>
+              <ul className="mt-[1vh] space-y-[0.7vh] text-[clamp(10.5px,1.5vh,13px)] leading-snug text-neutral-500">
+                {profile.skills.map((s) => (
+                  <li key={s.category}>
+                    <span className="font-semibold text-neutral-700">{s.category}</span>{" "}
+                    {s.items.join(", ")}
+                  </li>
+                ))}
+                {profile.languages ? (
+                  <li>
+                    <span className="font-semibold text-neutral-700">Languages</span>{" "}
+                    {profile.languages.join(", ")}
+                  </li>
+                ) : null}
+              </ul>
+            </div>
+          </aside>
+
+          {/* ------------ Right column: education, projects, honors ------------ */}
+          <section className="flex min-w-0 flex-col lg:overflow-hidden">
+            <SectionHeading>Education</SectionHeading>
+            <div className="mt-[1vh] space-y-[1.1vh]">
+              {education.map((e) => (
+                <div key={e.degree} className="grid grid-cols-[80px_1fr] gap-3 sm:grid-cols-[110px_1fr]">
+                  <p className="text-[clamp(9.5px,1.3vh,11.5px)] leading-snug text-neutral-500">{e.dates}</p>
+                  <div className="min-w-0">
+                    <h3 className="text-[clamp(11.5px,1.7vh,14.5px)] font-semibold text-neutral-900">
+                      {e.degree} <span className="font-normal text-neutral-500">· {e.grade}</span>
+                    </h3>
+                    <p className="text-[clamp(10.5px,1.5vh,13px)] text-neutral-500">{e.school}</p>
                   </div>
-                  <p className="mt-3 text-sm leading-6 text-muted">{item.details}</p>
                 </div>
               ))}
-              <div className="rounded-2xl border border-line bg-white p-6 shadow-soft">
-                <div className="flex items-start justify-between gap-3">
-                  <div>
-                    <h3 className="font-display text-xl text-ink">{profile.education.school}</h3>
-                    <p className="mt-1 text-sm font-medium text-accent">{profile.education.degree}</p>
+            </div>
+
+            <div className="mt-[1.9vh]">
+              <SectionHeading>Selected Project Experience</SectionHeading>
+              <div className="mt-[1vh] space-y-[1.15vh]">
+                {projects.map((p) => (
+                  <div key={p.id} className="grid grid-cols-[80px_1fr] gap-3 sm:grid-cols-[110px_1fr]">
+                    <p className="text-[clamp(9.5px,1.3vh,11.5px)] leading-snug text-neutral-500">
+                      {PROJECT_YEARS[p.id] ?? ""}
+                    </p>
+                    <div className="min-w-0">
+                      <h3 className="text-[clamp(11.5px,1.7vh,14.5px)] font-semibold text-neutral-900">
+                        <a
+                          href={p.github}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="inline-flex items-baseline gap-1 hover:underline"
+                        >
+                          {p.title}
+                          <ArrowUpRight className="h-3 w-3 shrink-0 translate-y-px text-neutral-400" aria-hidden />
+                        </a>{" "}
+                        <span className="text-[clamp(9.5px,1.3vh,11px)] font-medium tracking-[0.06em] text-neutral-400 uppercase">
+                          {p.category}
+                        </span>
+                      </h3>
+                      <p className="text-[clamp(10.5px,1.5vh,13px)] leading-snug text-neutral-500">
+                        {p.description}
+                      </p>
+                      <p className="mt-0.5 text-[clamp(9px,1.25vh,11px)] tracking-[0.04em] text-neutral-400 uppercase">
+                        {p.tech.join(" · ")}
+                      </p>
+                    </div>
                   </div>
-                  <span className="text-xs text-muted">{profile.education.dates}</span>
-                </div>
-                <p className="mt-3 text-sm text-muted">{profile.education.grade}</p>
+                ))}
               </div>
             </div>
-            <div className="space-y-5">
-              {profile.educationHistory && profile.educationHistory.length > 1 && (
-                <div className="rounded-2xl border border-line bg-white p-6 shadow-soft">
-                  <h3 className="font-display text-lg text-ink">Education history</h3>
-                  <ul className="mt-4 space-y-4">
-                    {profile.educationHistory.map((e) => (
-                      <li key={`${e.degree}-${e.dates}`} className="border-t border-line pt-3 first:border-0 first:pt-0">
-                        <p className="font-medium text-ink">{e.degree}</p>
-                        <p className="text-sm text-muted">{e.school} · {e.grade}</p>
-                        <p className="text-xs text-muted">{e.dates}</p>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-              {(extra.achievements?.length || extra.languages?.length) && (
-                <div className="rounded-2xl border border-line bg-white p-6 shadow-soft">
-                  {extra.achievements?.length ? (
-                    <div>
-                      <h3 className="font-display text-lg text-ink">Achievements</h3>
-                      <ul className="mt-3 list-disc space-y-2 pl-5 text-sm text-muted">{extra.achievements.map((item) => <li key={item}>{item}</li>)}</ul>
-                    </div>
-                  ) : null}
-                  {extra.languages?.length ? (
-                    <div className={extra.achievements?.length ? "mt-5" : ""}>
-                      <h3 className="font-display text-lg text-ink">Languages</h3>
-                      <p className="mt-3 text-sm text-muted">{extra.languages.join(" · ")}</p>
-                    </div>
-                  ) : null}
-                </div>
-              )}
-            </div>
-          </div>
-        </section>
 
-        {/* Contact */}
-        <section id="contact" className="border-t border-line py-20 sm:py-24">
-          <SectionHeading eyebrow="04 / Contact">Let’s build something useful.</SectionHeading>
-          <div className="grid gap-12 lg:grid-cols-[.8fr_1.2fr]">
-            <div>
-              <p className="max-w-sm text-base leading-7 text-muted">{profile.availability}. If you have a thoughtful product or engineering problem, I’d like to hear about it.</p>
-              <div className="mt-7 flex items-center gap-2">
-                <a href={`mailto:${profile.email}`} className="text-sm font-medium text-accent underline decoration-accent/30 underline-offset-4">{profile.email}</a>
-                <button type="button" onClick={copyEmail} aria-label="Copy email address" className="p-1 text-accent">{copied ? <Check size={15} /> : <Copy size={15} />}</button>
+            {profile.achievements ? (
+              <div className="mt-[1.9vh]">
+                <SectionHeading>Honors &amp; Achievements</SectionHeading>
+                <ul className="mt-[1vh] space-y-[0.9vh]">
+                  {profile.achievements.map((a) => (
+                    <li
+                      key={a}
+                      className="grid grid-cols-[80px_1fr] gap-3 text-[clamp(10.5px,1.5vh,13px)] leading-snug text-neutral-600 sm:grid-cols-[110px_1fr]"
+                    >
+                      <span aria-hidden className="text-neutral-300">—</span>
+                      <span>{a}</span>
+                    </li>
+                  ))}
+                </ul>
               </div>
-              <span role="status" className="mt-2 block min-h-4 text-xs text-accent">{copied ? "Copied" : status}</span>
-              <div className="mt-8 flex gap-4 text-muted">
-                <a href={profile.github} target="_blank" rel="noopener noreferrer" className="transition hover:text-ink"><Github size={20} /></a>
-                <a href={profile.linkedin} target="_blank" rel="noopener noreferrer" className="transition hover:text-ink"><Linkedin size={20} /></a>
-              </div>
-            </div>
-            <form onSubmit={contact} className="grid gap-5 sm:grid-cols-2">
-              <label className="text-xs uppercase tracking-[.12em] text-muted">Name<input id="name" name="name" required maxLength={100} className="mt-2 block w-full rounded-lg border border-line bg-white px-3 py-2.5 text-sm normal-case tracking-normal outline-none focus:border-accent" /></label>
-              <label className="text-xs uppercase tracking-[.12em] text-muted">Email<input id="email" name="email" type="email" required maxLength={160} className="mt-2 block w-full rounded-lg border border-line bg-white px-3 py-2.5 text-sm normal-case tracking-normal outline-none focus:border-accent" /></label>
-              <label className="text-xs uppercase tracking-[.12em] text-muted sm:col-span-2">Message<textarea id="message" name="message" required maxLength={2000} rows={4} className="mt-2 block w-full resize-y rounded-lg border border-line bg-white p-3 text-sm normal-case tracking-normal outline-none focus:border-accent" /></label>
-              <button type="submit" className="rounded-full bg-ink px-6 py-3 text-xs font-semibold uppercase tracking-[.13em] text-white transition hover:bg-accent sm:col-span-2 sm:w-fit">Send message <ArrowUpRight className="inline" size={14} /></button>
-            </form>
-          </div>
-        </section>
-      </main>
+            ) : null}
 
-      <footer className="border-t border-line px-6 py-8 lg:px-10">
-        <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-3 sm:flex-row sm:items-center">
-          <span className="text-sm text-muted">© {new Date().getFullYear()} {profile.name}</span>
-          <a href="#about" className="text-sm text-muted transition hover:text-accent">Back to top ↑</a>
+            <footer className="mt-auto flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-neutral-200 pt-[1.4vh] text-[clamp(10px,1.4vh,12px)] text-neutral-500 lg:mt-[2.2vh]">
+              <span className="inline-flex items-center gap-1.5">
+                <span className="h-2 w-2 rounded-full bg-emerald-600" aria-hidden />
+                {profile.availability}
+              </span>
+              <a
+                href={`mailto:${profile.email}`}
+                className="inline-flex items-center gap-1.5 font-medium text-neutral-700 hover:underline"
+              >
+                <Mail className="h-3.5 w-3.5" aria-hidden /> {profile.email}
+              </a>
+              <span className="hidden sm:inline">Interests: {(profile.interests ?? []).join(" · ")}</span>
+            </footer>
+          </section>
         </div>
-      </footer>
+      </main>
     </div>
   );
 }
